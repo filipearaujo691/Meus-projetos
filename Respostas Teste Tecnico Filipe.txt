@@ -1,0 +1,424 @@
+Resposta Teste Tecnico Desenvolvedor
+
+1. Encapsulamento é um dos pilares da programação orientada a objetos (POO).
+Em termos simples, ele consiste em “embalar” dados e comportamentos relacionados dentro de uma mesma entidade (geralmente uma classe) e esconder detalhes internos do mundo externo.
+Assim, quem usa essa classe só interage com os métodos e propriedades públicos que ela oferece, sem precisar saber como ela armazena ou processa esses dados.
+
+Por que encapsular?
+Razão		Exemplo
+Segurança	Evita que o código externo altere diretamente valores que não devem ser acessados.
+Manutenção	Se a implementação interna mudar, o restante do sistema continua funcionando, desde que a interface pública não seja alterada.
+Reutilização	Objetos encapsulados podem ser usados em vários contextos sem se preocupar com detalhes internos.
+Abstração	O usuário da classe precisa conhecer apenas o que ela faz, não como faz.
+Exemplo prático em C#
+Vamos criar uma classe
+ContaBancaria
+
+que demonstra encapsulamento:
+
+using System;
+
+namespace EncapsulamentoDemo
+{
+    public class ContaBancaria
+    {
+        // 1. Campo privado – só pode ser acessado internamente na classe
+        private decimal _saldo;
+
+        // 2. Propriedade pública somente leitura – permite exibir saldo, mas não alterá‑lo diretamente
+        public decimal Saldo
+        {
+            get { return _saldo; }
+        }
+
+        // 3. Construtor público – inicializa a conta com saldo inicial
+        public ContaBancaria(decimal saldoInicial = 0m)
+        {
+            if (saldoInicial < 0)
+                throw new ArgumentException("Saldo inicial não pode ser negativo.", nameof(saldoInicial));
+
+            _saldo = saldoInicial;
+        }
+
+        // 4. Método público para depositar – controla a validação
+        public void Depositar(decimal valor)
+        {
+            if (valor <= 0)
+                throw new ArgumentException("O valor de depósito deve ser positivo.", nameof(valor));
+
+            _saldo += valor;
+        }
+
+        // 5. Método público para sacar – verifica saldo antes de permitir
+        public void Sacar(decimal valor)
+        {
+            if (valor <= 0)
+                throw new ArgumentException("O valor de saque deve ser positivo.", nameof(valor));
+
+            if (valor > _saldo)
+                throw new InvalidOperationException("Saldo insuficiente para o saque.");
+
+            _saldo -= valor;
+        }
+    }
+
+    // Exemplo de uso
+    class Program
+    {
+        static void Main()
+        {
+            var minhaConta = new ContaBancaria(500m); // saldo inicial
+
+            Console.WriteLine($"Saldo inicial: R$ {minhaConta.Saldo}");
+
+            minhaConta.Depositar(200m);
+            Console.WriteLine($"Saldo após depósito: R$ {minhaConta.Saldo}");
+
+            try
+            {
+                minhaConta.Sacar(800m); // tenta sacar mais do que possui
+            }
+            catch (InvalidOperationException ex)
+            {
+                Console.WriteLine($"Erro ao sacar: {ex.Message}");
+            }
+
+            minhaConta.Sacar(300m);
+            Console.WriteLine($"Saldo final: R$ {minhaConta.Saldo}");
+        }
+    }
+}
+
+2. Open/Closed Principle (OCP) – Uma entidade de software (classe, módulo, função, etc.) deve ser aberta para extensão e fechada para modificação.
+
+Aberta para extensão: você pode adicionar novo comportamento a ela.
+Fechada para modificação: não deve ser necessário alterar o código existente para adicionar esse novo comportamento.
+Por que isso importa?
+Manutenção: menos chances de quebrar algo já testado.
+Extensibilidade: novos requisitos podem ser atendidos sem “distorcer” a base.
+Testabilidade: o código original permanece inalterado, facilitando testes unitários.
+Vamos criar uma calcula‑dor de áreas que não precisa ser alterado quando acrescentarmos novos tipos de formas.
+
+using System;
+using System.Collections.Generic;
+
+namespace OpenClosedExample
+{
+    /* 1. Define a abstraction: a forma com método GetArea() */
+    public interface IShape
+    {
+        double GetArea();
+    }
+
+    /* 2. Implementações concretas – cada uma pode ser adicionada sem tocar no código existente */
+    public class Rectangle : IShape
+    {
+        public double Width  { get; }
+        public double Height { get; }
+
+        public Rectangle(double width, double height)
+        {
+            Width  = width;
+            Height = height;
+        }
+
+        public double GetArea() => Width * Height;
+    }
+
+    public class Circle : IShape
+    {
+        public double Radius { get; }
+
+        public Circle(double radius)
+        {
+            Radius = radius;
+        }
+
+        public double GetArea() => Math.PI * Radius * Radius;
+    }
+
+    /* 3. Calculadora que depende apenas da abstraction */
+    public class ShapeAreaCalculator
+    {
+        // Você pode passar qualquer coleção de IShape – nova forma não exige alteração aqui
+        public double CalculateTotalArea(IEnumerable<IShape> shapes)
+        {
+            double total = 0;
+            foreach (var shape in shapes)
+                total += shape.GetArea();
+            return total;
+        }
+    }
+
+    /* 4. Como usar – o programa principal */
+    class Program
+    {
+        static void Main()
+        {
+            // Cria alguns objetos de forma, podendo adicionar mais no futuro
+            var shapes = new List<IShape>
+            {
+                new Rectangle(5, 3),
+                new Circle(2),
+                // Novo tipo de forma pode ser adicionado aqui sem mudar ShapeAreaCalculator
+            };
+
+            var calculator = new ShapeAreaCalculator();
+            double totalArea = calculator.CalculateTotalArea(shapes);
+
+            Console.WriteLine($"Área total das formas: {totalArea:F2}");
+        }
+    }
+}
+
+3. a Saída é:
+Latido
+Animal faz som 
+
+por causa que o override sobresqueve o metodo da classe pai.
+
+4.Modificador	Visibilidade
+public
+
+Livre – pode ser acessado de qualquer lugar (dentro da classe, em subclasses e fora da classe).
+protected
+
+Restrita a subclasses – pode ser usado dentro da própria classe e nas classes que herdam dela, mas não fora.
+private
+
+Somente na própria classe – visível apenas dentro da classe onde foi declarada.
+Em TypeScript (até a versão 4.x) public é o padrão quando nenhum modificador é especificado.
+
+Para “private fields” que realmente não são expostos mesmo pelo JavaScript, existe a sintaxe de campo “#” (ECMAScript 2022), mas ela não tem o mesmo efeito de
+private
+
+do TS em termos de tipos. Para fins de ensino, usaremos os três modificadores clássicos.
+
+
+public
+
+class Car {
+    public make: string;     // explicit, mas o mesmo que sem modificador
+    public model: string;    // explicit, mas o mesmo que sem modificador
+    public year: number;
+
+    constructor(make: string, model: string, year: number) {
+        this.make  = make;
+        this.model = model;
+        this.year  = year;
+    }
+
+    public getInfo(): string {
+        return `${this.year} ${this.make} ${this.model}`;
+    }
+}
+
+const car = new Car('Tesla', 'Model 3', 2023);
+console.log(car.make);            // ✔️  ✔️ acesso livre
+console.log(car.getInfo());       // ✔️  ✔️ método público
+
+Resultado: tudo pode ser acessado de fora, desde que a instância exista.
+protected
+
+class Vehicle {
+    protected speed: number = 0;   // só dentro de Vehicle ou subclasses
+
+    constructor(protected readonly brand: string) { }
+
+    protected accelerate(delta: number): void {
+        this.speed += delta;
+    }
+
+    public getSpeed(): number {
+        return this.speed;
+    }
+}
+
+class Bicycle extends Vehicle {
+    // consegue acessar protected speed e accelerate
+    pedal(): void {
+        this.accelerate(5);
+        console.log(`Pedaling: speed = ${this.getSpeed()}`);
+    }
+}
+
+const bike = new Bicycle('Giant');
+bike.pedal();          // ✔️ acesso interno
+// bike.speed;       // ❌ erro: 'speed' é protected
+// bike.accelerate(10); // ❌ erro: protected não pode ser chamado externamente
+private
+
+class BankAccount {
+    private _balance: number = 0;   // só dentro de BankAccount
+
+    constructor(private readonly owner: string) { }
+
+    public deposit(amount: number): void {
+        if (amount <= 0) throw new Error('Amount must be positive');
+        this._balance += amount;
+    }
+
+    public getBalance(): number {
+        return this._balance;
+    }
+}
+
+class SavingsAccount extends BankAccount {
+    // ❌ não pode acessar _balance
+    // ❌ não pode chamar deposit diretamente (ele já é público)
+    // Se quiser usar, deve usar método público de BankAccount
+    public addInterest(rate: number): void {
+        const interest = this.getBalance() * rate;
+        this.deposit(interest);   // método público
+    }
+}
+
+const acct = new BankAccount('Alice');
+acct.deposit(200);
+console.log(acct.getBalance());   // ✔️
+console.log(acct.owner);          // ❌ erro: owner é private
+
+5.Um pipe no Angular é uma forma de transformar dados dentro de templates. Ele recebe um valor de entrada, aplica alguma lógica de transformação e devolve o resultado, tudo de maneira declarativa (no HTML) e sem tocar no componente.
+
+O que o pipe faz	Como usar
+Formata números (`{{ price	currency:'USD' }}`)
+Converte data (`{{ today	date:'dd/MM/yyyy' }}`)
+Filtra coleções (`{{ items	filter:'searchTerm' }}`)
+import { Pipe, PipeTransform } from '@angular/core';
+
+@Pipe({
+  name: 'cpf',          // Nome usado no template: {{ cpf | cpf }}
+  pure: true            // Opcional, o padrão já é true
+})
+export class CpfPipe implements PipeTransform {
+
+  // transform(value: any, args?: any): any
+  transform(value: string | number): string {
+    if (!value) return '';
+
+    // Converte para string, remove tudo que não for dígito
+    const digits = String(value).replace(/\D/g, '');
+
+    // Se não houver 11 dígitos, devolve o valor original (ou pode lançar erro)
+    if (digits.length !== 11) return value.toString();
+
+    // Aplica o formato: XXX.XXX.XXX‑XX
+    return `${digits.slice(0,3)}.${digits.slice(3,6)}.${digits.slice(6,9)}-${digits.slice(9,11)}`;
+  }
+}
+
+6. SELECT  
+	CPF, Nome , Genero, Endereco, Idade , Municipio, Estado
+	where
+	Estado='SP' and	
+	Idade Between 25 and 40 
+	order by name
+
+7.
+Angular cria, atualiza e destrói componentes de forma previsível. Cada componente percorre uma sequência de “hooks” (ganchos) que são chamados automaticamente pelo framework. Conhecê‑los é fundamental para:
+
+Inicializar dados (ex.: buscar no servidor);
+Reagir a mudanças de inputs;
+Manipular DOM depois que ele está pronto;
+Liberar recursos (assinaturas, timers, listeners) antes da destruição.
+Obs. Todos os hooks são opcionais. Basta declarar o método correspondente; Angular o chamará se ele existir.
+ngOnInit()
+
+→ chamada HTTP padrão dentro do componente, ideal para a maioria dos casos.
+Route Resolver
+
+→ quando a rota não deve aparecer até que os dados estejam prontos.
+
+8. Falta os outros campos de pessoas, e não se deve atribuir data diretamente a pessoas.
+this.http.get('api/pessoas').subscribe(data => {
+this.pessoas=nome ;
+this.pessoas=idade ;
+this.pessoas=string(data);
+});
+console.log(this.pessoas);
+
+
+Parte 2 
+// Models/Pessoa.cs
+namespace PessoasApi.Models;
+
+public class Pessoa
+{
+    public string Cpf        { get; set; }
+    public string Nome       { get; set; }
+    public string Genero     { get; set; }
+    public string Endereco   { get; set; }
+    public int    Idade      { get; set; }
+    public string Municipio  { get; set; }
+    public string Estado     { get; set; }
+}
+// Controllers/PessoasController.cs
+using Microsoft.AspNetCore.Mvc;
+using PessoasApi.Models;
+
+namespace PessoasApi.Controllers;
+
+[ApiController]
+[Route("api/[controller]")]
+public class PessoasController : ControllerBase
+{
+    // Dados mockados – somente 30 registros
+    private static readonly List<Pessoa> _pessoas = GenerateMockData();
+
+    // GET /api/pessoas
+    [HttpGet]
+    public IEnumerable<Pessoa> Get() => _pessoas;
+
+    // Gera a lista de 30 pessoas fictícias
+    private static List<Pessoa> GenerateMockData()
+    {
+        var list = new List<Pessoa>();
+        var rnd = new Random();
+        var generos = new[] { "Masculino", "Feminino", "Não Binário" };
+        var estados = new[] { "SP", "RJ", "MG", "BA", "PR" };
+        var municipios = new[] { "São Paulo", "Rio de Janeiro", "Belo Horizonte", "Salvador", "Curitiba" };
+
+        for (int i = 1; i <= 30; i++)
+        {
+            list.Add(new Pessoa
+            {
+                Cpf        = $"{rnd.Next(100,999)}.{rnd.Next(100,999)}.{rnd.Next(100,999)}-{rnd.Next(10,99)}",
+                Nome       = $"Nome {i}",
+                Genero     = generos[rnd.Next(generos.Length)],
+                Endereco   = $"Rua {i}ª, nº {rnd.Next(1, 500)}",
+                Idade      = rnd.Next(18, 70),
+                Municipio  = municipios[rnd.Next(municipios.Length)],
+                Estado     = estados[rnd.Next(estados.Length)]
+            });
+        }
+
+        return list;
+    }
+}
+// Program.cs
+using PessoasApi.Models;
+using PessoasApi.Controllers;
+
+var builder = WebApplication.CreateBuilder(args);
+
+// Serviços
+builder.Services.AddControllers();
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen();
+
+var app = builder.Build();
+
+// Middleware
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI();
+}
+
+app.UseHttpsRedirection();
+
+app.UseAuthorization();
+
+app.MapControllers();   // Rota: /api/pessoas
+
+app.Run();
